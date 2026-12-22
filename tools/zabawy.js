@@ -1,0 +1,10 @@
+/* Arkusz klatek zabaw: node tools/zabawy.js [w] [h] [sit] → tools/out/zab*.png */
+'use strict';
+const C = require('./chrome.js'), fs = require('fs'), path = require('path'), W = +process.argv[2] || 1600, H = +process.argv[3] || 900, sit = process.argv[4] === 'sit', out = path.join(__dirname, 'out');
+const LISTA = [['KH.taniec(["klask","hop","krec","tup","maluj","przysiad"],L)', [2, 6, 11.5, 14, 26, 53]], ['KH.stop(5,KH.losy(4),L)', [2, 6, 14.5, 18.5, 30, 34]], ['KH.kapiMowi(8,KH.losy(3),L)', [3, 9, 20, 28, 46.5, 60]], ['KH.kostka(4,KH.losy(5),L)', [2, 5.5, 8, 11.3, 13, 16]], ['KH.ciii(L)', [2, 10, 30, 46]], ['KH.burza(L)', [2, 9, 18, 26, 34, 60, 70]], ['KH.echo(5,KH.losy(4),L)', [2, 5, 9.2, 13, 21.5, 66]],
+  ['KH.przejazd(KH.POZIOMY[5],["noga","wachl","tup","hop","klask","gora"],L)', [2, 6, 9.2, 15, 17.5, 25.5, 30, 34.4, 42, 50.4, 54]], ['KH.przejazd(KH.POZIOMY[2],["hop","gora","klask"],L)', [7, 10.5, 18, 21, 25, 29]], ['KH.przejazd(KH.POZIOMY[12],["tup","klask","tup","klask"],L)', [2, 9.5, 17, 38]], ['KH.przejazd(KH.POZIOMY[8],["klask"],L)', [9, 14, 17]]];
+(async () => {
+  fs.mkdirSync(out, { recursive: true }); const B = await C.browser(['--mute-audio']), t = await B.tab(B.base); for (let k = 0; k < LISTA.length; k += 4) {
+    const u = await t.ev(`(()=>{const w=${W},h=${H},z=${W > H ? 400 / W : 200 / W},N=${JSON.stringify(LISTA.slice(k, k + 4))},L=s=>s.split('|')[0],m=6,w0=N.reduce((s,x)=>s+Math.ceil(x[1].length/m),0),a=document.createElement('canvas');a.width=w*z*m;a.height=h*z*w0;const x=a.getContext('2d'),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');let j=0;N.forEach(([kod,bb])=>{const id=eval(kod);bb.forEach((b,i)=>{g.setTransform(1,0,0,1,0,0);KH.rysuj(g,w,h,{id,b,sit:${sit},mniej:false,L,silaW:()=>.6,moc:.6,sen:b>20&&b<35?.3:1,glosno:false,ucho:/ciii|burza|echo/.test(kod)?.1:null,trafy:[4.1,5.05,6]});x.drawImage(c,(i%m)*w*z,(j+Math.floor(i/m))*h*z,w*z,h*z)});j+=Math.ceil(bb.length/m)});return a.toDataURL('image/png')})()`); fs.writeFileSync(path.join(out, `zab${k / 4}.png`), Buffer.from(u.split(',')[1], 'base64')); }
+  await B.close(); process.exit(C.bad ? 1 : 0);
+})();

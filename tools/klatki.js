@@ -1,0 +1,6 @@
+/* Ruch klatka po klatce: node tools/klatki.js scena od do ile [sit] → tools/out/k-*.png */
+'use strict';
+const C = require('./chrome.js'), fs = require('fs'), path = require('path');
+(async () => { const B = await C.browser(['--mute-audio']), t = await B.tab(B.base); fs.mkdirSync(path.join(__dirname, 'out'), { recursive: true });
+  for (const z of process.argv.slice(2)) { const [id, od, d, n, sit] = z.split(','); const u = await t.ev(`(()=>{const n=${n},k=Math.min(n,6),a=document.createElement('canvas');a.width=k*420;a.height=Math.ceil(n/k)*440;const x=a.getContext('2d'),c=document.createElement('canvas');c.width=1600;c.height=900;const g=c.getContext('2d');for(let i=0;i<n;i++){const b=${od}+(${d}-${od})*i/(n-1);g.setTransform(1,0,0,1,0,0);KH.rysuj(g,1600,900,{id:'${id}',b,sit:${!!sit},mniej:false,L:s=>s.split('|')[0],silaW:()=>.45,moc:.4,glosno:false,ucho:null});x.drawImage(c,370,0,860,900,(i%k)*420,Math.floor(i/k)*440,420,440);x.fillStyle='#fff';x.font='20px Arial';x.fillText(b.toFixed(2),(i%k)*420+8,Math.floor(i/k)*440+24)}return a.toDataURL('image/png')})()`); fs.writeFileSync(path.join(__dirname, 'out', `k-${id}${sit ? '-sit' : ''}.png`), Buffer.from(u.split(',')[1], 'base64')); }
+  await B.close(); process.exit(); })();

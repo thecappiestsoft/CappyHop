@@ -1,0 +1,52 @@
+/* KapiHop – tryb Program: droga z przeszkodami, karty ruchów, pętle, sprawdzanie i przejazd. */
+(function (g) {
+  const KH = g.KH = g.KH || {};
+  KH.PRZESZKODY = { k: { r: 'hop', n: 'kłoda|log' }, g: { r: 'przysiad', n: 'gałąź|branch' }, b: { r: 'tup', n: 'błoto|mud' }, m: { r: 'klask', n: 'komary|mosquitoes' }, o: { r: 'gora', n: 'arbuz|melon' }, n: { r: 'noga', n: 'kamień|stone' }, p: { r: 'wachl', n: 'para|steam' } };
+  const w = (razy, ...co) => ({ razy, co });
+  /* d – droga, max – ile kart mieści pasek, start – gotowy program do poprawy, dwa – dwie drużyny na zmianę */
+  KH.POZIOMY = [
+    { d: 'mb', max: 2, t: 'Pierwsze kroki|First steps' }, { d: 'bkm', max: 3, t: 'Kłoda!|A log!' }, { d: 'kog', max: 3, t: 'W górę i w dół|Up and down' },
+    { d: 'bbmo', max: 4, t: 'Dwa razy to samo|The same twice' }, { d: 'mkgkb', max: 5, t: 'Dłuższa droga|A longer way' }, { d: 'npbkmo', max: 6, t: 'Wszystko naraz|All at once' },
+    { d: 'kbm', max: 3, start: ['hop', 'klask', 'klask'], t: 'Znajdź błąd|Find the bug' }, { d: 'gobk', max: 4, start: ['przysiad', 'gora', 'hop', 'tup'], t: 'Coś się pomieszało|Something got mixed up' }, { d: 'mmngp', max: 6, start: ['klask', 'klask', 'klask', 'noga', 'przysiad', 'wachl'], t: 'O jedną za dużo|One too many' },
+    { d: 'bmbm', max: 3, petla: [2], t: 'Pierwsza pętla|First loop' }, { d: 'kbkbkb', max: 3, petla: [2, 3], t: 'Trzy razy|Three times' }, { d: 'ogmgmp', max: 5, petla: [2, 3], t: 'Pętla w środku|A loop inside' },
+    { d: 'bmbm', max: 4, dwa: true, t: 'Dwie drużyny|Two teams' }, { d: 'kgon', max: 4, dwa: true, t: 'Każdy ma swoją kolej|Taking turns' }, { d: 'mbmbmb', max: 3, dwa: true, petla: [2, 3], t: 'Wielki finał|Grand finale' }
+  ];
+  KH.WZORY = [['klask', 'tup'], ['tup', 'hop', 'klask'], ['hop', 'gora', 'przysiad'], ['tup', 'tup', 'klask', 'gora'], ['klask', 'hop', 'przysiad', 'hop', 'tup'], ['noga', 'wachl', 'tup', 'hop', 'klask', 'gora'], ['hop', 'tup', 'klask'], ['przysiad', 'gora', 'tup', 'hop'], ['klask', 'klask', 'noga', 'przysiad', 'wachl'], [w(2, 'tup', 'klask')], [w(3, 'hop', 'tup')], ['gora', w(2, 'przysiad', 'klask'), 'wachl'], ['tup', 'klask', 'tup', 'klask'], ['hop', 'przysiad', 'gora', 'noga'], [w(3, 'klask', 'tup')]];
+  KH.kart = p => p.reduce((s, x) => s + (typeof x === 'string' ? 1 : 1 + x.co.length), 0);
+  KH.rozwin = p => { const r = []; p.forEach((x, i) => { if (typeof x === 'string') r.push({ r: x, i }); else for (let k = 0; k < x.razy; k++) x.co.forEach((y, j) => r.push({ r: y, i, j, k })); }); return r; };
+  /* gdzie program rozmija się z drogą: {ok} albo {krok, powod: 'zla'|'brak'|'duzo', i, j} */
+  KH.sprawdz = (droga, p) => { const f = KH.rozwin(p), d = [...droga]; for (let n = 0; n < d.length; n++) { if (!f[n]) return { ok: false, krok: n, powod: 'brak' }; if (f[n].r !== KH.PRZESZKODY[d[n]].r) return { ok: false, krok: n, powod: 'zla', i: f[n].i, j: f[n].j }; } return f.length > d.length ? { ok: false, krok: d.length, powod: 'duzo', i: f[d.length].i, j: f[d.length].j } : { ok: true, krok: d.length }; };
+  KH.karty = poz => [...new Set([...poz.d].map(x => KH.PRZESZKODY[x].r).concat(poz.start || []))].sort((a, b) => KH.LISTA.indexOf(a) - KH.LISTA.indexOf(b));
+  KH.losowaDroga = (los, n) => { let d = ''; while (d.length < n) { const x = 'kgbmonp'[Math.floor(los() * 7)]; if (x === d[d.length - 1] && (x === 'k' || x === d[d.length - 2])) continue; d += x; } return { d, max: n, t: 'Losowa droga|Random road', los: true }; };
+
+  /* --- przejazd: 4 uderzenia marszu i 4 uderzenia ruchu na każdą przeszkodę --- */
+  if (!KH.D) { if (typeof module !== 'undefined') module.exports = KH; return; }
+  const { kl, ea, mi, md } = KH.mat, { at, ell, p, lin } = KH.R, D = KH.D, INK = KH.INK, WEJ = { k: 330, g: 330, n: 330, b: 0, m: 0, o: 0, p: 0 };
+  /* przeszkoda; q – czas ruchu (0…4) albo null, z – czy zwycięsko wykonana */
+  KH.przeszkoda = (c, V, t, x, y, q = null) => {
+    const w = q === null ? -1 : q; if (t === 'k') D.kloda(c, x, y - 33, -x / 52); else if (t === 'g') D.galaz(c, V, x, y - 367);
+    else if (t === 'n') { ell(c, x, y + 26, 128, 34, '#7a7f9e', 7); ell(c, x, y + 16, 110, 22, '#a9aeca', 0); }
+    else if (t === 'b') { const u = 1 - .75 * kl(w / 4); ell(c, x, y + 8, 180 * u, 32 * u, '#7a5236', 6); ell(c, x - 40 * u, y + 2, 60 * u, 9 * u, '#99704e', 0); if (w > 0) for (let i = Math.max(0, Math.floor(w) - 1); i <= w; i++) D.bryzg(c, x + (md(i, 2) ? 55 : -55), y, w - i, i + 5, .4, '#8a5f40', .7); }
+    else if (t === 'm') { for (let i = 0; i < 4; i++) { const f = Math.floor(i / 2) * 2, a = w - f, b = (KH.czas || 0) + i * 1.7; if (a > .35) { if (a < 2) D.komar(c, x + (i % 2 ? 1 : -1) * (120 + a * 300), y - 260 - a * 260, .95, b, 1); } else D.komar(c, x + (i % 2 ? 1 : -1) * mi(200 + 20 * Math.sin(b * 2), 34, ea(1 + (a < 0 ? Math.max(-1, a) : 0))), y - 250 + 40 * Math.sin(b * 2.3) * (a < 0 ? 1 : 0) + 24 * (i > 1 ? 1 : 0), .95, b, 0); } }
+    else if (t === 'o') { const u = w < 2 ? 0 : 1, yy = u ? y - 540 + 26 * Math.sin(kl((w - 2) / .6) * Math.PI) : y - 560; if (!u) lin(c, [[x, -V.y - 20], [x, yy - 60]], 9), lin(c, [[x, -V.y - 20], [x, yy - 60]], 4, '#5fae52'); D.arbuz(c, x, yy - (u ? 34 : 0), .95, .1 * Math.sin((KH.czas || 0) * 2)); }
+    else if (t === 'p') { const u = 1 - kl(w / 3.8); for (let i = 0; i < 12; i++) { const z = i % 2 ? 1 : -1; c.globalAlpha = .82 * u; ell(c, x + z * (30 + 22 * i) + z * (1 - u) * 260, y - 330 + (i * 71 % 300), 92, 62, '#eefaff', 0); } c.globalAlpha = 1; }
+  };
+  const lakaP = (c, V, sc) => D.laka(c, V, { g: ['#6ec6ef', '#eef9dc'], sl: '#ffe36b', dr: '#62b259', sci: '#ecd29a', sc });
+  KH.przejazd = (poz, prog, L) => {
+    const d = [...poz.d], f = KH.rozwin(prog), wyn = KH.sprawdz(poz.d, prog), n = wyn.ok ? d.length : wyn.krok, ruchy = f.slice(0, n).map(x => x.r); if (wyn.powod === 'zla' || wyn.powod === 'duzo') ruchy.push(f[n].r); const K = ruchy.length * 8 + (wyn.powod === 'brak' ? 4 : 0), fazy = [['razem', 0, 4], ['scena', 4, 4 + K], wyn.ok ? ['final', 4 + K, 8 + K] : ['ups', 4 + K, 8 + K]];
+    const ruch = q => { const i = Math.floor(q / 8), w = q - i * 8; return i < ruchy.length && w >= 4 ? ruchy[i] : 'marsz'; };
+    const S = { ruch: 'marsz', bpm: 104, n: 'Droga|The road', tlo: ['#3f9b46', '#5cb85c'], fazy, wynik: wyn, ruchy, ton: 0, mel: 'hop', teraz: (b, F) => F.n === 'scena' ? ruch(F.p) : F.n === 'final' ? 'radosc' : F.n === 'ups' ? 'mysli' : 'marsz' };
+    S.rysuj = (c, V, b, st, F) => {
+      KH.czas = b; const q = F.n === 'razem' ? 0 : F.n === 'scena' ? F.p : K, i = Math.min(Math.floor(q / 8), Math.max(0, d.length)), w = q - i * 8, krok = Math.min(d.length, Math.floor((q + 1e-6) / 8)), zlaTu = !wyn.ok && i >= n, sc = (i + kl(w / 4)) * 700, Y = 345, s = 1.3; lakaP(c, V, F.n === 'razem' ? 0 : sc);
+      const px = j => { const t = d[j], A = WEJ[t]; if (j === krok || (!wyn.ok && j === n)) { if (j > krok) return 1e5; if (w < 4 && F.n !== 'ups') return mi(A + 1000, A, w / 4); if (zlaTu) return Math.max(A, t === 'k' || t === 'g' || t === 'n' ? 330 : 0); return 'kgn'.includes(t) ? (t === 'n' ? mi(A, 0, ea(w - 4)) : mi(A, -A, kl((w - 4 - 1.95) / 1.05))) : 0; } if (j === krok - 1) return (t === 'n' ? 0 : -WEJ[t]) - 1000 * kl(w / 4); return 1e5; }, qq = j => j < krok ? 4 : j === krok && w >= 4 && !zlaTu ? w - 4 : null;
+      const rys = tyl => [krok - 1, krok].forEach(j => { if (!d[j]) return; const x = px(j), t = d[j]; if (Math.abs(x) > V.x + 260) return; const zTylu = 'bn'.includes(t) || (t === 'k' && x > 0) || t === 'o'; if (zTylu === tyl) KH.przeszkoda(c, V, t, x, Y, qq(j)); });
+      const r1 = F.n === 'razem' ? 'marsz' : F.n === 'scena' ? ruch(q) : F.n === 'final' ? 'radosc' : 'mysli', P0 = KH.poza(r1, F.n === 'scena' ? q : b, st.sit), bl = w - Math.floor(w / 4) * 4, P = F.n === 'scena' && bl < .4 && q > .4 ? KH.miks(KH.poza(ruch(q - .5), q, st.sit), P0, bl / .4) : P0; if (F.n !== 'final') rys(true);
+      if (poz.dwa) { /* drużyna, która teraz pracuje, stoi na środku; druga maszeruje z boku */ const A = i % 2, u = i && F.n === 'scena' ? ea(w / .9) : 1, Pm = F.n === 'scena' ? KH.poza('marsz', q, st.sit) : P; [1 - A, A].forEach(z => { const t = z === A ? u : 1 - u, bok = (z ? 1 : -1) * Math.min(400, V.x - 120); KH.kapi(c, mi(bok, 0, t), mi(292, Y, t), mi(.72, 1.25, t), z === A ? P : Pm, { sit: st.sit, futro: z ? 3 : 0, czapka: z ? 'lisc' : 'mandarynka' }); }); } else D.kap(c, 0, Y, s, P, st);
+      if (F.n !== 'final') rys(false); D.droga(c, V, kl((F.n === 'razem' ? 0 : Math.min(d.length, i + kl(w / 8))) / d.length));
+      if (F.n === 'razem') { const ile = 3 - Math.floor(F.p); for (let k = 0; k < 3; k++) { c.globalAlpha = k < ile ? 1 : .18; D.mandarynka(c, (k - 1) * 130, -230, 1.9); } c.globalAlpha = 1; } else if (F.n === 'ups') KH.napis(c, '?', 190, -190 + 12 * Math.sin(b * 3), 150, '#ffe06a'); else if (F.n === 'final') { D.konfetti(c, V, st.p, (x, y, z, r) => D.mandarynka(c, x, y, z, r)); KH.napis(c, L('Droga pokonana!|You made it!'), 0, -V.y + (V.y > 560 ? 290 : 170), V.x < 560 ? 80 : 104, '#ffe06a'); } else { const wide = V.x > 700; if (w >= 4) KH.napis(c, D.tytul(r1, st), wide ? -V.x + 48 : 0, wide ? V.y - 62 : -V.y + (V.y > 560 ? 330 : 160), wide ? 72 : 84, '#fff', 1 + .12 * kl(1 - (b - KH.ostatni(r1, b)) * 2), wide); if (poz.dwa) KH.napis(c, L(i % 2 ? 'Drużyna listka|Team Leaf' : 'Drużyna pomarańczy|Team Orange'), 0, -V.y + (V.y > 560 ? 230 : 140), V.x < 560 ? 62 : 70, i % 2 ? '#b9f0a8' : '#ffd38a', 1 + .15 * kl(1 - w)); }
+    }; return KH.nowa(S);
+  };
+  /* obrazek drogi nad kartami */
+  KH.mapa = (c, w, h, droga, zle, t) => { const n = droga.length, s = Math.min(w / (n + .5) / 250, h / 330); c.lineJoin = c.lineCap = 'round'; c.fillStyle = '#bfe8f5'; c.fillRect(0, 0, w, h); c.fillStyle = '#7cc765'; c.fillRect(0, h * .66, w, h); c.fillStyle = '#ecd29a'; c.fillRect(0, h * .74, w, h * .17); KH.czas = t; [...droga].forEach((x, i) => { const X = (i + .5) * w / n; c.save(); c.beginPath(); c.rect(i * w / n, 0, w / n, h); c.clip(); if (zle === i) { c.fillStyle = 'rgba(255,90,80,.45)'; c.fillRect(i * w / n, 0, w / n, h); } c.translate(X, h * .82); c.scale(s * .8, s * .8); KH.przeszkoda(c, { x: 400, y: 330 }, x, 0, x === 'g' ? 236 : x === 'o' ? 300 : x === 'm' ? 110 : x === 'p' ? 60 : 0, null); c.restore(); if (i) { c.fillStyle = 'rgba(27,18,48,.18)'; c.fillRect(i * w / n - 1, 0, 2, h); } }); };
+  if (typeof module !== 'undefined') module.exports = KH;
+})(typeof window !== 'undefined' ? window : globalThis);

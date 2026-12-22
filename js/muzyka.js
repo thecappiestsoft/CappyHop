@@ -1,0 +1,40 @@
+/* KapiHop – muzyka z prostych instrumentów, tworzona na bieżąco. Zegar dźwięku jest też zegarem obrazu. */
+(function (g) {
+  const KH = g.KH, M = KH.muzyka = { glos: .7, ctx: null }; let ma, kom, szum, zapas = null, ost = [0, 0];
+  const per = () => performance.now() / 1000;
+  M.start = () => {
+    if (M.ctx) { if (M.ctx.state === 'suspended') M.ctx.resume().catch(() => {}); return; }
+    const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { M.ctx = new A({ latencyHint: 'interactive' }); } catch (e) { return; }
+    const c = M.ctx; ma = c.createGain(); kom = c.createDynamicsCompressor(); ma.gain.value = M.glos; ma.connect(kom); kom.connect(c.destination); c.resume().catch(() => {});
+    szum = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = szum.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  };
+  /* gdy dźwięk stoi (brak karty, blokada), zegar płynnie przechodzi na zwykły czas */
+  M.teraz = () => { const p = per(); if (zapas !== null) return p + zapas; if (!M.ctx) { zapas = 0; return p; } const t = M.ctx.currentTime; if (t !== ost[0]) ost = [t, p]; else if (p - ost[1] > .6) { zapas = t - ost[1]; return p + zapas; } return t; };
+  M.odswiez = () => { ost[1] = per(); };
+  M.poslizg = () => zapas !== null || !M.ctx ? 0 : Math.min(.35, M.ctx.outputLatency || M.ctx.baseLatency || 0);
+  M.glosnosc = (v, cicho = 1) => { M.glos = v; if (ma) ma.gain.setTargetAtTime(v * cicho, M.ctx.currentTime, .12); };
+  const ob = (t, a, d, v, cel = ma) => { const q = M.ctx.createGain(); q.gain.setValueAtTime(.0001, t); q.gain.linearRampToValueAtTime(v, t + a); q.gain.exponentialRampToValueAtTime(.0001, t + a + d); q.connect(cel); return q; };
+  const ton = (f, t, d, v, typ = 'sine', a = .005, f2) => { const o = M.ctx.createOscillator(); o.type = typ; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + a + d); o.connect(ob(t, a, d, v)); o.start(t); o.stop(t + a + d + .05); };
+  const sz = (t, d, v, f, q = 1, typ = 'bandpass') => { const s = M.ctx.createBufferSource(), k = M.ctx.createBiquadFilter(); s.buffer = szum; k.type = typ; k.frequency.value = f; k.Q.value = q; s.connect(k); k.connect(ob(t, .002, d, v)); s.start(t, Math.random() * .5, d + .1); };
+  const mar = (n, t, v = .2) => { const f = 440 * Math.pow(2, (n - 69) / 12); ton(f, t, .42, v); ton(f * 4, t, .09, v * .28); };
+  M.efekt = { klask: (t, s = .5) => { sz(t, .09, .5 + .3 * s, 1500, .8); sz(t + .012, .07, .35, 2300, 1); }, tup: (t, s = .5) => { ton(130, t, .2, .75, 'sine', .003, 46); sz(t, .08, .3 + .3 * s, 420, .8); sz(t + .03, .13, .1 + .25 * s, 1100, 3); }, gora: (t, s = .5) => { [0, 4, 7, 12].forEach((n, i) => mar(72 + n, t + i * .045, .15 + .1 * s)); }, brawo: t => [0, 4, 7, 12, 16].forEach((n, i) => mar(74 + n, t + i * .06, .24)), raz: t => mar(76, t, .32), start: t => { mar(83, t, .34); mar(88, t + .05, .3); }, okno: t => { const s = M.ctx.createBufferSource(), k = M.ctx.createBiquadFilter(); s.buffer = szum; k.type = 'bandpass'; k.Q.value = 1.2; k.frequency.setValueAtTime(300, t); k.frequency.exponentialRampToValueAtTime(3200, t + .4); s.connect(k); k.connect(ob(t, .2, .3, .3)); s.start(t, 0, .6); } };
+  const AK = [[48, 64, 67, 72], [55, 62, 67, 71], [45, 60, 64, 69], [53, 60, 65, 69]], TON = { klask: 2, gora: 0, tup: 5, fontanna: 0, miejsce: 7 }, MEL = { klask: '7.97..5.4.54....2.45..4.7...9...', gora: '0...4...7.....4.5...4...2.......', tup: '4.4.7.4.2.2.5...0.0.4.7.5.4.2...', fontanna: '7.7.9.7.4...0...5.5.7.5.4.......', miejsce: '0.4.7...7.4.0...0.5.9...9.7.5...' };
+  /* pozostałe ruchy dzielą się melodiami, ale każdy ma swoją tonację */
+  const PULA = ['0.2.4.7.9.7.4...2.4.5.4.2.......', '4..4..7.5..5..4.2..2..5.4.2.0...', '7.4.7.4.9.7.5...5.2.5.2.7.5.4...', '0.0.7.7.9.9.7...5.5.4.4.2.2.0...', '4.5.7...4.5.7...9.7.5.4.2...4...', '7...5.4.2...4.5.7.9.7.5.4.......', '0..4..7...9.7...5..2..5...4.2...'], mel = (id, S) => MEL[S.mel || id] || PULA[Math.max(0, KH.LISTA.indexOf(S.mel || id)) % PULA.length], tonacja = (id, S) => S.ton != null ? S.ton : TON[S.mel || id] != null ? TON[S.mel || id] : [0, 2, 5, 7, -2, 3][Math.max(0, KH.LISTA.indexOf(id)) % 6];
+  const szum2 = (t, a, d, v, f1, f2) => { const s = M.ctx.createBufferSource(), k = M.ctx.createBiquadFilter(); s.buffer = szum; k.type = 'bandpass'; k.Q.value = 1.1; k.frequency.setValueAtTime(f1, t); k.frequency.exponentialRampToValueAtTime(f2, t + a + d); s.connect(k); k.connect(ob(t, a, d, v)); s.start(t, Math.random() * .3, a + d + .1); };
+  const dzwon = (n, t, v) => { const f = 440 * Math.pow(2, (n - 69) / 12); ton(f, t, 1.1, v); ton(f * 2.76, t, .5, v * .35); ton(f * 5.4, t, .2, v * .18); };
+  const AKC = { hop: t => { ton(220, t, .24, .3, 'triangle', .004, 660); }, przysiad: t => ton(520, t, .26, .24, 'triangle', .004, 180), marsz: t => { ton(110, t, .13, .5, 'sine', .003, 50); sz(t, .06, .16, 500, .8); }, wachl: t => szum2(t, .1, .18, .22, 500, 1500), siegaj: (t, b) => mar(79 + [0, 4, 7, 12][(b / 2) % 4], t, .24), krec: t => szum2(t, .18, .3, .2, 350, 1100), noga: t => mar(76, t, .26), bujaj: t => szum2(t, .3, .5, .16, 300, 700), plywaj: t => szum2(t, .06, .4, .28, 900, 350), maluj: t => [0, 2, 4, 7, 9, 12].forEach((n, i) => mar(72 + n, t + i * .13, .13)), otrzep: t => { [0, .07, .14].forEach(o => sz(t + o, .05, .22, 5200, 1)); }, ciagnij: (t, b) => dzwon(b % 4 ? 67 : 72, t, .24), mieszaj: t => szum2(t, .2, .35, .18, 260, 620), paluszki: t => mar(88, t, .09), zarowki: (t, b) => mar(84 + [0, 2, 4, 7][b % 4], t, .16), wycieraczki: t => szum2(t, .05, .24, .2, 1500, 800), pianino: (t, b) => mar(72 + [0, 4, 7, 9, 12, 9, 7, 4][b % 8], t, .26), motorek: t => { ton(82, t, .22, .16, 'sawtooth', .01, 130); }, krzyz: t => M.efekt.klask(t, .2), ptaszek: t => szum2(t, .12, .4, .2, 400, 1000) };
+  /* k – numer ósemki w scenie */
+  M.krok = (id, k, t, st) => {
+    if (!M.ctx || zapas !== null) return; t = Math.max(t, M.ctx.currentTime + .001); const b = k / 2, F = KH.faza(id, b), S = KH.SCENY[id], calm = F.n === 'oddech' || F.n === 'spokoj', r = KH.terazRuch(id, b), par = k % 2 === 0, bar = Math.floor(b / 4), a = AK[bar % 4], tr = tonacja(id, S); if (S.cicho && S.cicho(b, F)) { if (!S.cicho(b - .5, KH.faza(id, b - .5))) { ton(330, t, .3, .3, 'triangle', .004, 160); } return; }
+    if (calm) { if (k % 8 === 0) { const p = (F.p / 4) % 2 < 1; (p ? [60, 67, 72, 76] : [57, 64, 69, 72]).forEach((n, i) => ton(440 * Math.pow(2, (n - 69) / 12), t, 3.6, .07, 'sine', .7 + i * .15)); } if (k % 4 === 2) mar(84 + [0, 7, 4, 9][(k >> 2) % 4] - 12, t, .06); return; }
+    const c = F.n === 'razem', w = id === 'fontanna' ? .5 : 1;
+    if (S.bezMuzyki && F.n === 'scena') { /* gra cisza sali */ if (S.klaski && S.klaski(b, F)) { M.efekt.klask(t, .8); mar(76, t, .16); } if (S.sila) { const v = S.sila(b, F); if (v) szum2(t, .12, .5, .05 + .2 * v, 900 + 900 * v, 700 + 600 * v); if (v === 1 && k % 16 === 8) { ton(70, t, 1.2, .4, 'sine', .02, 34); sz(t, .9, .22, 180, .6); } } return; }
+    if (F.n === 'ucho' && S.sluch) return;
+    if (par && b % 2 === 0) ton(440 * Math.pow(2, (a[0] + tr - 69 - (b % 4 ? 5 : 0)) / 12), t, .4, .34 * w, 'triangle', .006); if (!par) a.slice(1).forEach((n, i) => mar(n + tr, t + i * .008, .06 * w)); sz(t, .035, (par ? .035 : .075) * w, 6500, .7, 'highpass');
+    if (c) { if (par) F.p < 3 ? M.efekt.raz(t) : (M.efekt.start(t), M.efekt.okno(t + .1)); return; }
+    const m = mel(id, S)[k % 32]; if (m && m !== '.') mar(72 + tr + +m, t, .17 * w);
+    if (par && F.n !== 'wstep' && KH.akcent(r, b)) { const s = st.silaW(Math.round(b - F.od)); if (r === 'klask' || (r === 'tup' && st.sit)) M.efekt.klask(t, s); else if (r === 'tup') M.efekt.tup(t, s); else if (r === 'gora') M.efekt.gora(t, s); else if (AKC[r]) AKC[r](t, Math.round(b)); else if (r === 'tupklask') { sz(t, .06, .16, 1500, .8); ton(110, t, .12, .3, 'sine', .003, 50); } }
+    if (F.n === 'final' && par) [0, 4, 7].forEach((n, i) => mar(72 + tr + n + (b % 4) * 2, t + i * .05, .16));
+  };
+})(window);
