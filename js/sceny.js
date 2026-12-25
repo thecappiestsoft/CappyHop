@@ -1,4 +1,4 @@
-/* KapiHop – sceny. Każda klatka zależy tylko od czasu (uderzenia b), więc pauza, powrót i zmiana tempa nic nie psują. */
+/* CappyHop – sceny. Każda klatka zależy tylko od czasu (uderzenia b), więc pauza, powrót i zmiana tempa nic nie psują. */
 (function (g) {
   const KH = g.KH = g.KH || {}, { kl, ea, mi, md } = KH.mat, R = KH.R, INK = KH.INK, T = Math.PI * 2, { at, ell, p, rr, lin, los } = R;
   const RUCH = KH.RUCH = [['pokaz', 0, 8], ['razem', 8, 12], ['scena', 12, 36], ['final', 36, 40]];

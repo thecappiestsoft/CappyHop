@@ -1,4 +1,4 @@
-/* KapiHop – kapibara na dwóch łapach: jeden szkielet dla wszystkich scen. Punkt (x, y) to środek między stopami. */
+/* CappyHop – kapibara na dwóch łapach: jeden szkielet dla wszystkich scen. Punkt (x, y) to środek między stopami. */
 (function (g) {
   const KH = g.KH = g.KH || {}, { kl } = KH.mat, INK = KH.INK = '#1b1230', T = Math.PI * 2;
   const R = KH.R = {

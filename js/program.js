@@ -1,4 +1,4 @@
-/* KapiHop – tryb Program: droga z przeszkodami, karty ruchów, pętle, sprawdzanie i przejazd. */
+/* CappyHop – tryb Program: droga z przeszkodami, karty ruchów, pętle, sprawdzanie i przejazd. */
 (function (g) {
   const KH = g.KH = g.KH || {};
   KH.PRZESZKODY = { k: { r: 'hop', n: 'kłoda|log' }, g: { r: 'przysiad', n: 'gałąź|branch' }, b: { r: 'tup', n: 'błoto|mud' }, m: { r: 'klask', n: 'komary|mosquitoes' }, o: { r: 'gora', n: 'arbuz|melon' }, n: { r: 'noga', n: 'kamień|stone' }, p: { r: 'wachl', n: 'para|steam' } };

@@ -1,4 +1,4 @@
-/* KapiHop – ruchy: czysta matematyka póz. Akcent (najważniejszy moment) zawsze wypada na całym takcie. */
+/* CappyHop – ruchy: czysta matematyka póz. Akcent (najważniejszy moment) zawsze wypada na całym takcie. */
 (function (g) {
   const KH = g.KH = g.KH || {};
   const kl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ea = t => { t = kl(t); return t * t * (3 - 2 * t); }, mi = (a, b, t) => a + (b - a) * t, md = (a, n) => ((a % n) + n) % n;

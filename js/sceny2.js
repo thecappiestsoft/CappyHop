@@ -1,4 +1,4 @@
-/* KapiHop – sceny kolejnych ruchów. Tak samo jak w sceny.js: klatka zależy tylko od czasu. */
+/* CappyHop – sceny kolejnych ruchów. Tak samo jak w sceny.js: klatka zależy tylko od czasu. */
 (function (g) {
   const KH = g.KH, { kl, ea, mi, md } = KH.mat, R = KH.R, INK = KH.INK, T = Math.PI * 2, { at, ell, p, rr, lin, los } = R, D = KH.D, { mandarynka, plaster, arbuz, drzewo, chmura, gwiazda, lampion, niebo, wzgorza, para, konfetti, kap, TLO } = D, A = KH.AKCJA, RUCH = KH.RUCH;
   const S = (id, bpm, n, tlo) => { KH.SCENY[id] = { ruch: id, bpm, n, tlo, fazy: RUCH }; };

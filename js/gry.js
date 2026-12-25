@@ -1,4 +1,4 @@
-/* KapiHop – zabawy: Taniec, Stop!, Kapi mówi, Kostka ruchu oraz zabawy słuchowe. */
+/* CappyHop – zabawy: Taniec, Stop!, Kapi mówi, Kostka ruchu oraz zabawy słuchowe. */
 (function (g) {
   const KH = g.KH, { kl, ea, mi, md } = KH.mat, R = KH.R, { at, ell, p, rr, lin, los } = R, D = KH.D, T = Math.PI * 2, INK = KH.INK, KOL = [['#5b3fc4', '#7a5ce0'], ['#0f8f85', '#25aca0'], ['#d9572b', '#ee7747'], ['#c2467e', '#dd639a'], ['#2b72cf', '#4a90ea'], ['#7a9a22', '#96b83a']];
   const parkiet = (c, V, b, k, st, ciem) => { const K = KOL[md(k, KOL.length)]; D.reflektor(c, V, K, b, st.mniej); if (V.y > 300) { for (let i = 0; i < 9; i++) { const x = (i - 4) * 210; if (Math.abs(x) < V.x + 40) D.lampion(c, x, -V.y + 46 + 10 * Math.sin(b * .7 + i), .72, .5 + .5 * Math.sin(b * Math.PI + i * 2), ['#ff6b57', '#ffb13a', '#ff7fb0', '#57d0c0'][i % 4]); } } if (ciem) { c.fillStyle = `rgba(16,12,52,${.5 * ciem})`; c.fillRect(-V.x, -V.y, 2 * V.x, 2 * V.y); } };

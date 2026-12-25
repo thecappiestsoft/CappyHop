@@ -1,4 +1,4 @@
-/* KapiHop – muzyka z prostych instrumentów, tworzona na bieżąco. Zegar dźwięku jest też zegarem obrazu. */
+/* CappyHop – muzyka z prostych instrumentów, tworzona na bieżąco. Zegar dźwięku jest też zegarem obrazu. */
 (function (g) {
   const KH = g.KH, M = KH.muzyka = { glos: .7, ctx: null }; let ma, kom, szum, zapas = null, ost = [0, 0];
   const per = () => performance.now() / 1000;

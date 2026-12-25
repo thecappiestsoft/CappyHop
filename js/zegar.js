@@ -1,4 +1,4 @@
-/* KapiHop – zegar: uderzenia liczone z jednego źródła czasu (dźwięku). Zmiana tempa nie przesuwa bieżącego uderzenia. */
+/* CappyHop – zegar: uderzenia liczone z jednego źródła czasu (dźwięku). Zmiana tempa nie przesuwa bieżącego uderzenia. */
 (function (g) {
   const KH = g.KH = g.KH || {};
   KH.Zegar = class {

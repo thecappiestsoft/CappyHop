@@ -1,4 +1,4 @@
-# KapiHop: plan aplikacji
+# CappyHop: plan aplikacji
 
 Wersja 3 planu, 22.12.2026. Mikrofon jest osobnym modułem do włączenia.
 
@@ -160,7 +160,7 @@ Polecenia głosowe z komputera będą opcją, domyślnie wyłączoną. Jakość 
 
 ## 8. Wygląd i dźwięk
 
-- Kapibara w goglach z rodziny Kapi, z grubym konturem i ciepłymi kolorami. **Całe ciało z ruchomymi łapkami i nogami** trzeba narysować od nowa. Obecne kapibary z KapiVerSus stoją na czterech łapach i nie pokażą przysiadu ani rąk w górze.
+- Kapibara w goglach z rodziny Kapi, z grubym konturem i ciepłymi kolorami. **Całe ciało z ruchomymi łapkami i nogami** trzeba narysować od nowa. Obecne kapibary z CappyVerSus stoją na czterech łapach i nie pokażą przysiadu ani rąk w górze.
 - Każdy ruch ma stały kolor, kształt i ikonę, więc nie zależy od rozróżniania barw.
 - Muzyka powstaje w przeglądarce z prostych instrumentów: spokojny rytm, wyraźny akcent na ruch, bez plików i licencji.
 - Mało elementów naraz i brak szybkich błysków. Tryb „mniej ruchu” zostawia kapibarę, a usuwa trzęsienie i drobinki.
@@ -178,7 +178,7 @@ Polecenia głosowe z komputera będą opcją, domyślnie wyłączoną. Jakość 
 
 Sprawdzone w tekście rozporządzenia, [Dz.U. 2026 poz. 378](https://api.sejm.gov.pl/eli/acts/DU/2026/378/text.pdf). Obowiązuje od roku 2026/2027 w przedszkolach i klasie 1. Klasy 2 i 3 dochodzą w kolejnych latach.
 
-| Zapis (streszczenie) | W KapiHop |
+| Zapis (streszczenie) | W CappyHop |
 | --- | --- |
 | krótkie rozgrzewki i zabawy ruchowe także poza lekcjami WF (klasy 1–3) | tryb Rozgrzewka |
 | uczeń wykonuje rozgrzewkę i wyjaśnia jej cel | rozmowa po rozgrzewce, wskazówka w panelu |
@@ -191,7 +191,7 @@ Przed publikacją karta dla nauczyciela powinna dostać dokładne punkty. Zgodno
 
 ## 11. Budowa techniczna
 
-Czysty HTML, CSS i JavaScript bez zależności, jak inne aplikacje Kapi. Działa offline, także z dysku, po polsku i angielsku. Bez kont i śledzenia. Licencja MIT, adres docelowy `app.cappysoft.pl/KapiHop/`, stopka „© 2026 CappySoft.pl”.
+Czysty HTML, CSS i JavaScript bez zależności, jak inne aplikacje Kapi. Działa offline, także z dysku, po polsku i angielsku. Bez kont i śledzenia. Licencja MIT, adres docelowy `app.cappysoft.pl/CappyHop/`, stopka „© 2026 CappySoft.pl”.
 
 | Plik | Zadanie |
 | --- | --- |
@@ -262,7 +262,7 @@ Angielski, karta dla nauczyciela, notka o mikrofonie dla rodziców i dyrekcji, w
 
 ### Później
 
-Edytor tras, wydruk programu jako karty do domu, melodia z kroków, pilot w telefonie przez KapiRoom, warunki.
+Edytor tras, wydruk programu jako karty do domu, melodia z kroków, pilot w telefonie przez CappyRoom, warunki.
 
 ## 13. Ryzyka
 
@@ -279,4 +279,4 @@ Edytor tras, wydruk programu jako karty do domu, melodia z kroków, pilot w tele
 
 1. **Od czego zacząć:** proponuję etap 1 i próbę w klasie przed dalszą pracą.
 2. **Kto może zrobić próbę:** potrzebna jest jedna grupa przedszkolna lub klasa 1–3.
-3. **Nazwa:** KapiHop. Na GitHubie i w szybkim wyszukiwaniu nie ma takiej gry ani aplikacji (jest tylko niezwiązane konto o tej nazwie). Sklepy z aplikacjami i znaki towarowe nie były sprawdzane.
+3. **Nazwa:** CappyHop. Na GitHubie i w szybkim wyszukiwaniu nie ma takiej gry ani aplikacji (jest tylko niezwiązane konto o tej nazwie). Sklepy z aplikacjami i znaki towarowe nie były sprawdzane.

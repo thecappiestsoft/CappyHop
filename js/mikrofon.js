@@ -1,4 +1,4 @@
-/* KapiHop – moduł „Kapi słucha”. Liczy tylko głośność w pamięci: nic nie nagrywa, nie zapisuje i nie wysyła. */
+/* CappyHop – moduł „Kapi słucha”. Liczy tylko głośność w pamięci: nic nie nagrywa, nie zapisuje i nie wysyła. */
 (function (g) {
   const KH = g.KH = g.KH || {}, kl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   /* czysta logika: próbki (uderzenie, głośność) → moc 0…1. Liczy się głośność i to, czy klasa trafia w takt. */
