@@ -1,6 +1,6 @@
 # CappyHop
 
-🌐 **Opis, zrzuty ekranu i wskazówki dla nauczycieli:** [CappyHop na CappySoft.pl](https://cappysoft.pl/2026/12/22/kapihop/)
+🌐 **Opis, zrzuty ekranu i wskazówki dla nauczycieli:** [CappyHop na CappySoft.pl](https://cappysoft.pl/2026/12/22/cappyhop/)
 
 Ćwiczenia od 1 do 15 minut przed rzutnikiem dla przedszkola i klas 1–3. Kapibara pokazuje ruch, klasa go powtarza i napędza to, co dzieje się na ekranie. **Aplikacja czeka na pierwszą próbę w klasie.**
 
