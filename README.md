@@ -41,3 +41,9 @@ Wszystko działa na stojąco i na siedząco, po polsku i angielsku.
 `node tools/test.js` sprawdza ruchy, zegar, układanie rozgrzewek, poziomy Programu i mierzenie dźwięku. `node tools/przegladarka.js` przechodzi aplikację w Chrome. `node tools/arkusz.js` i `node tools/zabawy.js` rysują klatki scen i zabaw do `tools/out`.
 
 Plan dalszych prac: [PLAN.md](PLAN.md). Licencja MIT. © 2026 CappySoft.pl
+
+## Program na Windows, macOS i Linux
+
+Gotowe wersje, które działają bez internetu i przeglądarki, są w [wydaniach](https://github.com/thecappiestsoft/CappyHop/releases/latest). Nie mają płatnego podpisu, więc przy pierwszym uruchomieniu system pokaże ostrzeżenie.
+
+Buduje je GitHub Actions z folderu [`desktop/`](desktop): podnieś wersję w `desktop/package.json`, scal zmianę i dodaj tag z tym samym numerem, np. `v1.0.1`. Paczki trafią do szkicu wydania.
